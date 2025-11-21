@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
@@ -52,6 +53,8 @@ fun ItemScreen(
     var showDialog by remember { mutableStateOf(false) }
     var showDeleteConfirmationDialog by remember { mutableStateOf<Item?>(null) }
     var itemName by remember { mutableStateOf("") }
+    var itemQuantity by remember { mutableStateOf("") }
+    var itemPrice by remember { mutableStateOf("") }
 
     Scaffold(
         topBar = {
@@ -84,26 +87,62 @@ fun ItemScreen(
                 onDismissRequest = { showDialog = false },
                 title = { Text("Add Item") },
                 text = {
-                    OutlinedTextField(
-                        modifier = Modifier.padding(4.dp),
-                        value = itemName,
-                        onValueChange = { itemName = it },
-                        placeholder = { Text("Item Name") },
-                        shape = RoundedCornerShape(60.dp),
-                        singleLine = true,
-                        maxLines = 1,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color.Black,
-                            unfocusedBorderColor = Color.Black
-                        ),
-                    )
+                    Column {
+                        OutlinedTextField(
+                            modifier = Modifier.padding(4.dp),
+                            value = itemName,
+                            onValueChange = { itemName = it },
+                            placeholder = { Text("Item Name") },
+                            shape = RoundedCornerShape(60.dp),
+                            singleLine = true,
+                            maxLines = 1,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = Color.Black,
+                                unfocusedBorderColor = Color.Black
+                            ),
+                        )
+                        OutlinedTextField(
+                            modifier = Modifier.padding(4.dp),
+                            value = itemQuantity,
+                            onValueChange = { itemQuantity = it },
+                            placeholder = { Text("Quantity") },
+                            shape = RoundedCornerShape(60.dp),
+                            singleLine = true,
+                            maxLines = 1,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = Color.Black,
+                                unfocusedBorderColor = Color.Black
+                            ),
+                        )
+                        OutlinedTextField(
+                            modifier = Modifier.padding(4.dp),
+                            value = itemPrice,
+                            onValueChange = { itemPrice = it },
+                            placeholder = { Text("Price") },
+                            shape = RoundedCornerShape(60.dp),
+                            singleLine = true,
+                            maxLines = 1,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = Color.Black,
+                                unfocusedBorderColor = Color.Black
+                            ),
+                        )
+                    }
                 },
                 confirmButton = {
                     Button(
                         onClick = {
                             if (itemName.isNotBlank()) {
-                                viewModel.addItem(itemName)
+                                viewModel.addItem(
+                                    name = itemName,
+                                    quantity = itemQuantity.toIntOrNull() ?: 1,
+                                    price = itemPrice.toDoubleOrNull() ?: 0.0
+                                )
                                 itemName = ""
+                                itemQuantity = ""
+                                itemPrice = ""
                                 showDialog = false
                             }
                         }
@@ -156,11 +195,15 @@ fun ItemCard(item: Item, onDelete: (Item) -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = item.name)
+            Column {
+                Text(text = item.name)
+                Text(text = "Quantity: ${item.quantity}")
+                Text(text = "Price: $${item.price}")
+            }
             IconButton(onClick = { onDelete(item) }) {
                 Icon(Icons.Default.Delete, contentDescription = "Delete Item")
             }

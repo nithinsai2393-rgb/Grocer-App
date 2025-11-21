@@ -29,9 +29,9 @@ class ItemViewModel @Inject constructor(
     val category: StateFlow<Category?> = categoryDao.getCategory(categoryId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    fun addItem(name: String) {
+    fun addItem(name: String, quantity: Int, price: Double) {
         viewModelScope.launch {
-            itemDao.insert(Item(name = name, categoryId = categoryId))
+            itemDao.insert(Item(name = name, categoryId = categoryId, quantity = quantity, price = price))
         }
     }
 

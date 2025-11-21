@@ -19,5 +19,7 @@ data class Item(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val name: String,
-    val categoryId: Int
+    val categoryId: Int,
+    val quantity: Int = 1,
+    val price: Double = 0.0
 )
